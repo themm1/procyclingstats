@@ -1,7 +1,7 @@
 import calendar
 from typing import Any, Dict, List, Optional
 import re
-from selectolax.parser import HTMLParser
+from selectolax.lexbor import LexborHTMLParser
 
 from .scraper import Scraper
 from .table_parser import TableParser
@@ -118,7 +118,7 @@ class Rider(Scraper):
         image_html = self.html.css_first("div > a > img")
         if not image_html:
             return None
-        return image_html.attributes['src']
+        return image_html.attributes.get("src") or None
 
     def teams_history(self, *args: str) -> List[Dict[str, Any]]:
         """
@@ -153,7 +153,7 @@ class Rider(Scraper):
         valid_items = [li for li in seasons_html_table.css("li.main") if li.css_first("div.season")]
         filtered_ul_html = "<ul class='rdr-teams2'>{}</ul>".format("".join(li.html for li in valid_items))
         # Parse a new HTML string with the filtered items
-        filtered_ul_node = HTMLParser(filtered_ul_html).css_first("ul.rdr-teams2")
+        filtered_ul_node = LexborHTMLParser(filtered_ul_html).css_first("ul.rdr-teams2")
         table_parser = TableParser(filtered_ul_node)
         casual_fields = [f for f in fields
                          if f in ("season", "team_name", "team_url")]

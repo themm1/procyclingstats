@@ -1,7 +1,7 @@
 import datetime
 from typing import Any, Dict, List, Tuple, Union, Optional
 
-from selectolax.parser import HTMLParser, Node
+from selectolax.lexbor import LexborHTMLParser, LexborNode
 
 from .errors import ExpectedParsingError
 
@@ -132,7 +132,7 @@ def add_times(time1: str, time2: str) -> str:
     return timedelta_to_time(tdelta)
 
 # HTML parsing functions
-def parse_select(select_menu: Node) -> List[Dict[str, str]]:
+def parse_select(select_menu: LexborNode) -> List[Dict[str, str]]:
     """
     Parses select menu.
 
@@ -144,11 +144,13 @@ def parse_select(select_menu: Node) -> List[Dict[str, str]]:
     for option in select_menu.css("option"):
         table.append({
             "text": option.text(),
-            "value": option.attributes['value']
+            "value": option.attributes.get("value") or None
         })
     return table
 
-def select_menu_by_name(html: Union[Node, HTMLParser], name_attr: str) -> Node:
+def select_menu_by_name(
+        html: Union[LexborNode, LexborHTMLParser],
+        name_attr: str) -> LexborNode:
     """
     Finds select menu my it's name attribute.
 
