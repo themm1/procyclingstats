@@ -3,9 +3,9 @@ import time
 from typing import Any, Callable, Dict, List, Optional, Tuple, Type
 
 import requests
-from selectolax.parser import HTMLParser
+from selectolax.lexbor import LexborHTMLParser
 
-# Try to import cloudscraper to bypass Cloudflare
+# Use cloudscraper when the optional dependency is installed.
 try:
     import cloudscraper
     HAS_CLOUDSCRAPER = True
@@ -62,7 +62,7 @@ class Scraper:
         self._url = self._make_url_absolute(url)
         self._html = None
         if html:
-            self._html = HTMLParser(html)
+            self._html = LexborHTMLParser(html)
             if not self._html_valid():
                 raise ValueError("Given HTML is invalid.")
             self._set_up_html()
@@ -82,7 +82,7 @@ class Scraper:
         return self._url
 
     @property
-    def html(self) -> HTMLParser:
+    def html(self) -> LexborHTMLParser:
         """
         HTML that is used for parsing.
 
@@ -106,7 +106,7 @@ class Scraper:
     def _get_session(cls):
         """
         Obtain or create a session to make requests.
-        Use cloudscraper if available to bypass Cloudflare.
+        Use cloudscraper if available for the HTTP session.
         """
         if HAS_CLOUDSCRAPER:
             if cls._scraper is None:
@@ -144,8 +144,21 @@ class Scraper:
                         time.sleep(2 ** attempt)  # Exponential backoff
                         continue
                     else:
+                        if HAS_CLOUDSCRAPER:
+                            details = (
+                                "cloudscraper is installed but the request is "
+                                "still blocked. Use an authorized access "
+                                "method or contact the site owner."
+                            )
+                        else:
+                            details = (
+                                "Install the optional 'cloudscraper' "
+                                "dependency to try its session; access is "
+                                "not guaranteed."
+                            )
                         raise ConnectionError(
-                            f"Cloudflare protection detected. Install 'cloudscraper': pip install cloudscraper"
+                            f"Request blocked (HTTP 403 or Cloudflare "
+                            f"challenge) for {url}. {details}"
                         )
                 
                 return response.text
@@ -160,21 +173,21 @@ class Scraper:
 
     def update_html(self) -> None:
         """
-        Calls request to `self.url` and updates `self.html` to HTMLParser
+        Calls request to `self.url` and updates `self.html` to LexborHTMLParser
         object created from returned HTML.
         """
         html_str = self._make_request(self._url)
-        self._html = HTMLParser(html_str)
+        self._html = LexborHTMLParser(html_str)
 
-    def fetch_html(self, url: str) -> HTMLParser:
+    def fetch_html(self, url: str) -> LexborHTMLParser:
         """
-        Fetches HTML from given URL and returns it as HTMLParser object.
+        Fetches HTML from given URL and returns it as LexborHTMLParser object.
 
         :param url: URL to fetch HTML from.
-        :return: HTMLParser object created from fetched HTML.
+        :return: LexborHTMLParser object created from fetched HTML.
         """
         html_str = self._make_request(url)
-        return HTMLParser(html_str)
+        return LexborHTMLParser(html_str)
     
     def parse(self,
             exceptions_to_ignore: Tuple[
@@ -278,7 +291,7 @@ class Scraper:
         except (AssertionError, AttributeError):
             return False
         
-    def _find_header_table(self, header_text: str) -> Optional[HTMLParser]:
+    def _find_header_table(self, header_text: str) -> Optional[LexborHTMLParser]:
         """
         Manually locate the stages table using selectolax tree traversal.
         """
@@ -292,7 +305,7 @@ class Scraper:
                     sibling = sibling.next
         return None
     
-    def _find_header_list(self, header_text: str, list_classes: Optional[List[str]] = None) -> Optional[HTMLParser]:
+    def _find_header_list(self, header_text: str, list_classes: Optional[List[str]] = None) -> Optional[LexborHTMLParser]:
         """
         Manually locate a list element following a header using selectolax tree traversal.
         Can handle both ul and ol elements.

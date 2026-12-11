@@ -1,6 +1,6 @@
 from typing import Any, Callable, Dict, List, Literal, Optional, Tuple, Union, Set
 
-from selectolax.parser import Node
+from selectolax.lexbor import LexborNode
 
 from .errors import ExpectedParsingError, UnexpectedParsingError
 from .utils import add_times, format_time
@@ -26,7 +26,7 @@ class TableParser:
     }
     """Finds out what is the table row column tag."""
 
-    def __init__(self, html_table: Node) -> None:
+    def __init__(self, html_table: LexborNode) -> None:
         self.table = []
         table_body = html_table.css_first("tbody")
         if table_body:

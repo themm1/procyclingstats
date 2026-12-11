@@ -1,7 +1,7 @@
 import re
 from typing import Any, Dict, List, Literal, Optional, Tuple
 
-from selectolax.parser import HTMLParser, Node
+from selectolax.lexbor import LexborNode
 
 from .errors import ExpectedParsingError
 from .scraper import Scraper
@@ -712,7 +712,7 @@ class Stage(Scraper):
             "points",
             "kom",
             "youth",
-            "teams"]) -> Optional[Node]:
+            "teams"]) -> Optional[LexborNode]:
         """
         Get HTML of a .resTab table with results based on `table` param.
 
@@ -768,7 +768,7 @@ class Stage(Scraper):
         return None
 
     @staticmethod
-    def _ttt_results(results_table_html: Node,
+    def _ttt_results(results_table_html: LexborNode,
                      fields: List[str]) -> List[Dict[str, Any]]:
         """
         Parses data from TTT results table.
